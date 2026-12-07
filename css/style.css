@@ -1,0 +1,333 @@
+:root {
+  --bg-dark: #181b20;
+  --bg-panel: #21252c;
+  --bg-card: #1a1d23;
+  --border-color: #323844;
+  --text-main: #e4e7ec;
+  --text-muted: #9aa2b1;
+  --accent: #6cb6a5;
+  --accent-hover: #569e8e;
+  --success: #68b984;
+  --warning: #d9a05b;
+  --danger: #d96b6b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  line-height: 1.45;
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.85rem 1.4rem;
+  background: #14171c;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.header-title h1 {
+  font-size: 1.18rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.header-title p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.preset-bar {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-preset {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 0.42rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-preset:hover {
+  border-color: var(--accent);
+  background: #2a3039;
+}
+
+.btn-preset.active {
+  background: var(--accent);
+  color: #14171c;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr 370px;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  align-items: start;
+}
+
+@media (max-width: 1280px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.controls-panel,
+.equations-panel {
+  position: sticky;
+  top: 0.85rem;
+  max-height: calc(100vh - 82px);
+  overflow-y: auto;
+}
+
+@media (max-width: 1280px) {
+  .controls-panel,
+  .equations-panel {
+    position: static;
+    max-height: none;
+  }
+}
+
+.panel h2 {
+  font-size: 0.98rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-color);
+  color: #d8dde6;
+  font-weight: 600;
+}
+
+.control-group {
+  margin-bottom: 0.8rem;
+}
+
+.control-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.control-group label span {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.control-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.control-group input[type="number"],
+.control-group select {
+  width: 100%;
+  padding: 0.4rem;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.82rem;
+}
+
+.hint {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  padding: 0.58rem 0.72rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-card.safe { border-left-color: var(--success); }
+.stat-card.warn { border-left-color: var(--warning); }
+.stat-card.danger { border-left-color: var(--danger); }
+
+.stat-label {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.stat-value {
+  font-size: 1.12rem;
+  font-weight: 600;
+  margin: 0.06rem 0;
+  color: #f0f2f5;
+}
+
+.stat-sub {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+/* Center Viewport */
+.viewer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.viewer-header h2 {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.three-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 310px;
+  background: radial-gradient(circle at center, #2b303b 0%, #16191f 100%);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.viewer-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(20, 23, 28, 0.8);
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.stress-legend {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(20, 23, 28, 0.82);
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.legend-bar {
+  width: 65px;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #68b984, #d9a05b, #d96b6b);
+}
+
+/* Extra-Large Stacked Full-Width Diagrams */
+.diagrams-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-top: 1rem;
+}
+
+.diagram-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.85rem;
+}
+
+.diagram-card h3 {
+  font-size: 1.05rem;
+  color: #e4e7ec;
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+}
+
+.diagram-card canvas {
+  display: block;
+  width: 100%;
+  min-height: 340px;
+  background: #14171c;
+  border: 1px solid #2b313c;
+  border-radius: 6px;
+}
+
+/* Right Equations Panel */
+.equations-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.81rem;
+}
+
+.eq-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 0.68rem;
+}
+
+.eq-step h4 {
+  color: var(--accent);
+  font-size: 0.84rem;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.eq-formula {
+  font-family: 'Cambria Math', 'Times New Roman', serif;
+  background: #232832;
+  padding: 0.36rem 0.58rem;
+  border-radius: 4px;
+  margin: 0.26rem 0;
+  color: #e4e7ec;
+  overflow-x: auto;
+}
+
+.eq-result {
+  font-weight: 600;
+  color: var(--success);
+  margin-top: 0.26rem;
+}

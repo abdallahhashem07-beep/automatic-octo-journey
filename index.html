@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MDPS261 | Galvanized Steel Pipe 3D Stress & Diagram Analysis</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-title">
+      <h1>MDPS261: Galvanized Steel Pipe Stress Analysis</h1>
+      <p>Wrench: Normal Steel (ASTM A36, S<sub>y</sub> = 250 MPa) • 45° Inclined Load • Pipe Internal Forces &amp; Stresses</p>
+    </div>
+    <div class="preset-bar">
+      <button id="btn-case1" class="btn-preset active">Case 1: Baseline (450 N @ 45°)</button>
+      <button id="btn-case2" class="btn-preset">Case 2: High Load / Thin Wall</button>
+      <button id="btn-design" class="btn-preset">Design Improvement</button>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <!-- LEFT PANEL: Interactive Controls -->
+    <aside class="panel controls-panel">
+      <h2>1. Loading &amp; Pipe Inputs</h2>
+
+      <div class="control-group">
+        <label for="input-force">Inclined Force <i>F</i> (45°) (N): <span id="val-force">450</span> N</label>
+        <input type="range" id="input-force" min="100" max="1200" step="10" value="450" />
+        <small class="hint">&theta; = 45° (F<sub>y</sub> = F cos 45°, F<sub>z</sub> = F sin 45°, N = 0)</small>
+      </div>
+
+      <div class="control-group">
+        <label for="input-pos">Load Position <i>L</i><sub>wrench</sub> (mm): <span id="val-pos">250</span> mm</label>
+        <input type="range" id="input-pos" min="110" max="320" step="5" value="250" />
+      </div>
+
+      <div class="control-group">
+        <label for="input-pipe-len">Pipe Span <i>L</i><sub>pipe</sub> (mm): <span id="val-pipe-len">180</span> mm</label>
+        <input type="range" id="input-pipe-len" min="50" max="400" step="5" value="180" />
+      </div>
+
+      <div class="control-group">
+        <label for="input-pipe-thick">Pipe Thickness <i>t</i><sub>pipe</sub> (mm): <span id="val-pipe-thick">3.5</span> mm</label>
+        <input type="range" id="input-pipe-thick" min="1.5" max="8.0" step="0.5" value="3.5" />
+      </div>
+
+      <div class="control-group">
+        <label for="input-pipe-do">Pipe Outer Dia <i>D</i><sub>o</sub> (mm)</label>
+        <input type="number" id="input-pipe-do" min="20" max="60" step="1" value="34" />
+      </div>
+
+      <div class="control-group">
+        <label for="select-material">Pipe Grade Code &amp; Yield (S<sub>y</sub>)</label>
+        <select id="select-material">
+          <option value="galv_a53" selected>ASTM A53 Gr. B (Sy = 240 MPa)</option>
+          <option value="galv_a500">ASTM A500 Gr. B (Sy = 315 MPa)</option>
+          <option value="galv_hdg">ASTM A53 Sch. 80 (Sy = 275 MPa)</option>
+        </select>
+      </div>
+
+      <div class="summary-cards">
+        <div class="stat-card" id="card-fos">
+          <span class="stat-label">Factor of Safety (F.S. = &sigma;<sub>fail</sub> / &sigma;<sub>allow</sub>)</span>
+          <span class="stat-value" id="stat-fos">--</span>
+          <span class="stat-sub" id="stat-theory">--</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Principal Stresses (&sigma;<sub>1</sub>, &sigma;<sub>2</sub>)</span>
+          <span class="stat-value" id="stat-s1">-- MPa</span>
+          <span class="stat-sub" id="stat-vm">von Mises &sigma;': -- MPa</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Max Shear Stress &tau;<sub>max</sub></span>
+          <span class="stat-value" id="stat-pipe">-- MPa</span>
+          <span class="stat-sub" id="stat-pipe-status">--</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL: 3D Viewport + Extra-Large Stacked Engineering Diagrams -->
+    <section class="panel viewport-panel">
+      <div class="viewer-header">
+        <h2>2. 3D CAD Model (Normal Steel Wrench &amp; Galvanized Pipe)</h2>
+      </div>
+
+      <div id="three-container" class="three-canvas-wrapper">
+        <div class="viewer-badge">Drag to Orbit • Scroll to Zoom • Right-Click to Pan</div>
+        <div class="stress-legend">
+          <span>Low Pipe Stress</span>
+          <div class="legend-bar"></div>
+          <span>Yield</span>
+        </div>
+      </div>
+
+      <div class="diagrams-stack">
+        <div class="diagram-card">
+          <h3>Pipe Free-Body Diagram (FBD) &amp; Section Cut (a–a)</h3>
+          <canvas id="fbd-canvas" width="960" height="420"></canvas>
+        </div>
+
+        <div class="diagram-card">
+          <h3>Shear Force Diagrams: Vertical (V<sub>y</sub>) &amp; Lateral (V<sub>z</sub>)</h3>
+          <canvas id="sfd-canvas" width="960" height="360"></canvas>
+        </div>
+
+        <div class="diagram-card">
+          <h3>Bending Moment Diagrams: Vertical Plane (M<sub>z</sub>) &amp; Lateral Plane (M<sub>y</sub>)</h3>
+          <canvas id="bmd-canvas" width="960" height="360"></canvas>
+        </div>
+
+        <div class="diagram-card">
+          <h3>Critical Element Mohr's Circle (&sigma;<sub>1</sub>, &sigma;<sub>2</sub>, &tau;<sub>max</sub>)</h3>
+          <canvas id="mohr-canvas" width="960" height="410"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Step-by-Step Governing Equations -->
+    <aside class="panel equations-panel">
+      <h2>3. Galvanized Steel Pipe Stress Solution</h2>
+      <div id="equations-output" class="equations-scroll"></div>
+    </aside>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
